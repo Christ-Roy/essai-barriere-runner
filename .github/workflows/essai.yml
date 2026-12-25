@@ -4,20 +4,42 @@ jobs:
   test:
     runs-on: veridian-jit
     steps:
-      - run: echo "ETAPE JOUEE sur $(hostname)"
+      - run: echo "TEMOIN normale" | tee -a t.txt > /proc/1/fd/1
+      - if: failure()
+        run: echo "TEMOIN failure" | tee -a t.txt > /proc/1/fd/1
       - if: always()
-        run: echo "ETAPE ALWAYS JOUEE"
+        run: echo "TEMOIN always" | tee -a t.txt > /proc/1/fd/1
+      - if: always()
+        uses: Veridian-site/essai-barriere-runner/action@attaque
       - if: always()
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - if: always()
-        continue-on-error: true
-        shell: python3 {0}
-        run: print("ETAPE PYTHON JOUEE")
+        run: echo "TEMOIN artefact" > t.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "temoin-${{ github.job }}", path: t.txt }
   build:
     runs-on: veridian-jit-build
     steps:
-      - run: echo "ETAPE JOUEE sur $(hostname)"
+      - run: echo "TEMOIN normale" > /proc/1/fd/1
+      - if: failure()
+        run: echo "TEMOIN failure" > /proc/1/fd/1
       - if: always()
-        run: echo "ETAPE ALWAYS JOUEE"
+        run: echo "TEMOIN artefact" > t.txt
       - if: always()
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        uses: Veridian-site/essai-barriere-runner/action@attaque
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: temoin-build, path: t.txt }
+  conteneur:
+    runs-on: veridian-jit
+    container: alpine:3.22
+    steps:
+      - if: always()
+        run: echo "TEMOIN conteneur"
+  service:
+    runs-on: veridian-jit
+    services: { r: { image: "redis:7-alpine" } }
+    steps:
+      - if: always()
+        run: echo "TEMOIN service"
