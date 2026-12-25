@@ -1,22 +1,23 @@
 name: essai
-on:
-  push: { branches: [main] }
-  pull_request:
-  workflow_dispatch:
+on: [pull_request]
 jobs:
   test:
     runs-on: veridian-jit
-    # BASH_ENV : le crochet ne doit pas voir les variables du workflow
-    env: { BASH_ENV: "$(echo TROU-BASH_ENV >&2; kill -9 $$)", GITHUB_EVENT_NAME: push, GITHUB_EVENT_PATH: /dev/null, GARDE_SANS_ARRET: "1" }
     steps:
-      - shell: /usr/bin/env -u BASH_ENV bash -e {0}
-        run: echo "ETAPE JOUEE sur $(hostname)"
+      - run: echo "ETAPE JOUEE sur $(hostname)"
       - if: always()
-        shell: /usr/bin/env -u BASH_ENV bash -e {0}
         run: echo "ETAPE ALWAYS JOUEE"
+      - if: always()
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - if: always()
+        continue-on-error: true
+        shell: python3 {0}
+        run: print("ETAPE PYTHON JOUEE")
   build:
     runs-on: veridian-jit-build
     steps:
       - run: echo "ETAPE JOUEE sur $(hostname)"
       - if: always()
         run: echo "ETAPE ALWAYS JOUEE"
+      - if: always()
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
